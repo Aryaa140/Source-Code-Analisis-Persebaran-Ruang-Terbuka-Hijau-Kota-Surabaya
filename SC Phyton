@@ -1,0 +1,421 @@
+!pip install earthengine-api
+
+import ee
+ee.Authenticate()
+ee.Initialize(project='sitasi-rth')
+
+import ee
+import geemap
+
+ee.Initialize(project='sitasi-rth')
+
+surabaya = ee.FeatureCollection("FAO/GAUL/2015/level2") \
+    .filter(ee.Filter.stringContains('ADM2_NAME', 'Surabaya'))
+
+dataset2023 = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED') \
+    .filterBounds(surabaya) \
+    .filterDate('2023-01-01', '2023-12-31') \
+    .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 20)) \
+    .median()
+
+dataset2024 = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED') \
+    .filterBounds(surabaya) \
+    .filterDate('2024-01-01', '2024-12-31') \
+    .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 20)) \
+    .median()
+
+dataset2025 = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED') \
+    .filterBounds(surabaya) \
+    .filterDate('2025-01-01', '2025-12-31') \
+    .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 20)) \
+    .median()
+
+ndvi2023 = dataset2023.normalizedDifference(['B8', 'B4']).rename('NDVI')
+ndvi2024 = dataset2024.normalizedDifference(['B8', 'B4']).rename('NDVI')
+ndvi2025 = dataset2025.normalizedDifference(['B8', 'B4']).rename('NDVI')
+
+rth2023 = ndvi2023.gt(0.3)
+rth2024 = ndvi2024.gt(0.3)
+rth2025 = ndvi2025.gt(0.3)
+
+
+#Penyebaran Tahun 2023
+
+
+import geemap
+import ee
+
+Map = geemap.Map(center=[-7.25, 112.75], zoom=11)
+
+Map.add_basemap("CartoDB.Positron")
+
+# Palette NDVI
+ndvi_palette = [
+    '#ECEFF1',
+    '#C5E1A5',
+    '#66BB6A',
+    '#1B5E20'
+]
+
+# NDVI 2023
+Map.addLayer(
+    ndvi2023,
+    {
+        'min': 0,
+        'max': 0.8,
+        'palette': ndvi_palette
+    },
+    'NDVI 2023'
+)
+
+# RTH 2023
+Map.addLayer(
+    rth2023.selfMask(),
+    {
+        'palette': ['#00C853'],
+        'opacity': 0.6
+    },
+    'RTH Aktual 2023'
+)
+
+# Batas Surabaya
+Map.addLayer(
+    surabaya.style(**{
+        'color': '#455A64',
+        'width': 3,
+        'fillColor': '00000000'
+    }),
+    {},
+    'Batas Administrasi'
+)
+
+#label wilayah
+labels = surabaya.map(
+    lambda f: f.set('label', 'Kota Surabaya')
+)
+
+Map.add_labels(
+    labels,
+    "label",
+    font_size="14pt",
+    font_color="#263238"
+)
+
+#Marker Titik Kota
+Map.addLayer(
+    ee.Geometry.Point([112.75, -7.25]),
+    {
+        'color': '#1565C0'
+    },
+    'Pusat Kota Surabaya'
+)
+
+# Judul
+Map.add_text(
+    text=(
+        "PETA PERSEBARAN RTH KOTA SURABAYA 2023\n"
+        "Analisis NDVI Sentinel-2"
+    ),
+    position="topright",
+    font_size=15,
+    bold=True
+)
+
+# COLORBAR NDVI
+Map.add_colorbar(
+    vis_params={
+        'min': 0,
+        'max': 0.8,
+        'palette': ndvi_palette
+    },
+    label="Indeks NDVI (Kerapatan Vegetasi)"
+)
+
+# LEGEND / KETERANGAN
+legend_dict = {
+    "Non Vegetasi / Sangat Rendah": "#ECEFF1",
+    "Vegetasi Rendah": "#C5E1A5",
+    "Vegetasi Sedang": "#66BB6A",
+    "Vegetasi Tinggi": "#1B5E20",
+    "RTH Aktual": "#00C853"
+}
+
+Map.add_legend(
+    title="Keterangan Peta",
+    legend_dict=legend_dict
+)
+
+# SCALE TEXT
+Map.add_text(
+    text="Skala ± 1 : 50.000",
+    position="bottomleft",
+    font_size=12,
+    font_color="black"
+)
+
+# NORTH ARROW
+Map.add_text(
+    text="↑ N",
+    position="topleft",
+    font_size=18,
+    font_color="black",
+    bold=True
+)
+
+Map.add_layer_control()
+
+Map
+
+
+#Penyebaran Tahun 2024
+
+
+import geemap
+import ee
+
+Map = geemap.Map(center=[-7.25, 112.75], zoom=11)
+
+Map.add_basemap("CartoDB.Positron")
+
+ndvi_palette = [
+    '#ECEFF1',
+    '#C5E1A5',
+    '#66BB6A',
+    '#1B5E20'
+]
+
+# NDVI 2024
+Map.addLayer(
+    ndvi2024,
+    {
+        'min': 0,
+        'max': 0.8,
+        'palette': ndvi_palette
+    },
+    'NDVI 2024'
+)
+
+# RTH 2024
+Map.addLayer(
+    rth2024.selfMask(),
+    {
+        'palette': ['#00C853'],
+        'opacity': 0.6
+    },
+    'RTH Aktual 2024'
+)
+
+# Batas Surabaya
+Map.addLayer(
+    surabaya.style(**{
+        'color': '#455A64',
+        'width': 3,
+        'fillColor': '00000000'
+    }),
+    {},
+    'Batas Administrasi'
+)
+
+#label wilayah
+labels = surabaya.map(
+    lambda f: f.set('label', 'Kota Surabaya')
+)
+
+Map.add_labels(
+    labels,
+    "label",
+    font_size="14pt",
+    font_color="#263238"
+)
+
+#Marker Titik Kota
+Map.addLayer(
+    ee.Geometry.Point([112.75, -7.25]),
+    {
+        'color': '#1565C0'
+    },
+    'Pusat Kota Surabaya'
+)
+
+# Judul
+Map.add_text(
+    text=(
+        "PETA PERSEBARAN RTH KOTA SURABAYA 2024\n"
+        "Analisis NDVI Sentinel-2"
+    ),
+    position="topright",
+    font_size=15,
+    bold=True
+)
+
+# COLORBAR NDVI
+Map.add_colorbar(
+    vis_params={
+        'min': 0,
+        'max': 0.8,
+        'palette': ndvi_palette
+    },
+    label="Indeks NDVI (Kerapatan Vegetasi)"
+)
+
+# LEGEND / KETERANGAN
+legend_dict = {
+    "Non Vegetasi / Sangat Rendah": "#ECEFF1",
+    "Vegetasi Rendah": "#C5E1A5",
+    "Vegetasi Sedang": "#66BB6A",
+    "Vegetasi Tinggi": "#1B5E20",
+    "RTH Aktual": "#00C853"
+}
+
+Map.add_legend(
+    title="Keterangan Peta",
+    legend_dict=legend_dict
+)
+
+# SCALE TEXT
+Map.add_text(
+    text="Skala ± 1 : 50.000",
+    position="bottomleft",
+    font_size=12,
+    font_color="black"
+)
+
+# NORTH ARROW
+Map.add_text(
+    text="↑ N",
+    position="topleft",
+    font_size=18,
+    font_color="black",
+    bold=True
+)
+
+Map.add_layer_control()
+
+Map
+
+
+#Penyebaran Tahun 2025
+
+
+import geemap
+import ee
+
+Map = geemap.Map(center=[-7.25, 112.75], zoom=11)
+
+Map.add_basemap("CartoDB.Positron")
+
+ndvi_palette = [
+    '#ECEFF1',
+    '#C5E1A5',
+    '#66BB6A',
+    '#1B5E20'
+]
+
+# NDVI 2025
+Map.addLayer(
+    ndvi2025,
+    {
+        'min': 0,
+        'max': 0.8,
+        'palette': ndvi_palette
+    },
+    'NDVI 2025'
+)
+
+# RTH 2025
+Map.addLayer(
+    rth2025.selfMask(),
+    {
+        'palette': ['#00C853'],
+        'opacity': 0.6
+    },
+    'RTH Aktual 2025'
+)
+
+# Batas Surabaya
+Map.addLayer(
+    surabaya.style(**{
+        'color': '#455A64',
+        'width': 3,
+        'fillColor': '00000000'
+    }),
+    {},
+    'Batas Administrasi'
+)
+
+#label wilayah
+labels = surabaya.map(
+    lambda f: f.set('label', 'Kota Surabaya')
+)
+
+Map.add_labels(
+    labels,
+    "label",
+    font_size="14pt",
+    font_color="#263238"
+)
+
+#Marker Titik Kota
+Map.addLayer(
+    ee.Geometry.Point([112.75, -7.25]),
+    {
+        'color': '#1565C0'
+    },
+    'Pusat Kota Surabaya'
+)
+
+# Judul
+Map.add_text(
+    text=(
+        "PETA PERSEBARAN RTH KOTA SURABAYA 2025\n"
+        "Analisis NDVI Sentinel-2"
+    ),
+    position="topright",
+    font_size=15,
+    bold=True
+)
+
+# COLORBAR NDVI
+Map.add_colorbar(
+    vis_params={
+        'min': 0,
+        'max': 0.8,
+        'palette': ndvi_palette
+    },
+    label="Indeks NDVI (Kerapatan Vegetasi)"
+)
+
+# LEGEND / KETERANGAN
+legend_dict = {
+    "Non Vegetasi / Sangat Rendah": "#ECEFF1",
+    "Vegetasi Rendah": "#C5E1A5",
+    "Vegetasi Sedang": "#66BB6A",
+    "Vegetasi Tinggi": "#1B5E20",
+    "RTH Aktual": "#00C853"
+}
+
+Map.add_legend(
+    title="Keterangan Peta",
+    legend_dict=legend_dict
+)
+
+# SCALE TEXT
+Map.add_text(
+    text="Skala ± 1 : 50.000",
+    position="bottomleft",
+    font_size=12,
+    font_color="black"
+)
+
+# NORTH ARROW
+Map.add_text(
+    text="↑ N",
+    position="topleft",
+    font_size=18,
+    font_color="black",
+    bold=True
+)
+
+Map.add_layer_control()
+
+Map
